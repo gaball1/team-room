@@ -314,7 +314,7 @@ input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
         المفتاح بيتخزن في المتصفح ده بس (localStorage) ومش بيتبعت لأي مكان غير مزوّد المفتاح نفسه.
         مفتاح OpenRouter من <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>،
         ومفتاح Gemini من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.
-        أي مفتاح من Google (من aistudio.google.com/apikey) الغرفة بتبعت بيه لـ Gemini وبتستخدم موديلات Gemini الفري — gemini-3.8-flash افتراضيًا لأي وكيل. ومفتاح OpenRouter بيفضل على مسار OpenRouter زي ما هو.
+        أي مفتاح من Google (من aistudio.google.com/apikey) الغرفة بتبعت بيه لـ Gemini وبتستخدم موديلات Gemini الفري — gemini-3.5-flash-lite افتراضيًا لأي وكيل. ومفتاح OpenRouter بيفضل على مسار OpenRouter زي ما هو.
       </div>
       <div class="statusmsg" id="keyStatus"></div>
       <div style="display:flex;gap:8px;margin-top:10px">
@@ -326,7 +326,7 @@ input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
     <div class="field">
       <label>موديل كل وكيل</label>
       <div id="models"></div>
-      <div class="note">أي موديل موجود على OpenRouter ينفع — اكتب الـid زي ما هو. الأسماء دي مجرد افتراضي، وغيّرها زي ما تحب. ولو المفتاح Gemini، اكتب id من الفري تير (زي gemini-3.8-flash أو gemini-3.5-flash-lite) — أي id تاني بيتحوّل لـ gemini-3.8-flash.</div>
+      <div class="note">أي موديل موجود على OpenRouter ينفع — اكتب الـid زي ما هو. الأسماء دي مجرد افتراضي، وغيّرها زي ما تحب. ولو المفتاح Gemini، اكتب id من الفري تير (زي gemini-3.8-flash أو gemini-3.5-flash-lite) — أي id تاني بيتحوّل لـ gemini-3.5-flash-lite.</div>
     </div>
 
     <div class="field">
@@ -351,7 +351,7 @@ const AGENTS = [
   {id:'manus',    name:'Manus',    letter:'N', color:'#f97316', model:'moonshotai/kimi-k3.1-pro',     bio:'تنفيذ مهام'}
 ];
 const LS = {msgs:'tr.messages.v2', key:'tr.key.v1', models:'tr.models.v1', theme:'tr.theme.v1'};
-const GEMINI_FALLBACK_MODEL = 'gemini-3.8-flash';
+const GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 const GEMINI_FREE_MODELS = ['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3-flash-preview','gemini-2.5-flash-lite'];
 function isGeminiKey(k){ return !/^sk-or-/.test((k||'').trim()); }
 const $ = s => document.querySelector(s);
@@ -569,7 +569,7 @@ function onSend(){
   const prompt = stripMentions(raw) || raw;
   const history = state.messages.filter(m=>m.role!=='sys' && m.id!==msg.id).slice(-16);
   state.streaming = true; state.aborts = []; setSendIcon(true);
-  const jobs = targets.map((id,i)=>streamAgent(id, prompt, history, i*140));
+  const jobs = targets.map((id,i)=>streamAgent(id, prompt, history, i*1200));
   Promise.all(jobs).then(()=>{ state.streaming=false; setSendIcon(false); save(); });
 }
 function setSendIcon(stop){
@@ -613,8 +613,7 @@ async function streamAgent(agentId, prompt, history, delay){
     const th = $('#thread');
     if(th.scrollHeight - th.scrollTop - th.clientHeight < 160) th.scrollTop = th.scrollHeight;
   };
-  try{
-    let res;
+  const request = async ()=>{
     if(isGeminiKey(state.key)){
       const gmodel = geminiModelOf(model);
       m.model = gmodel;
@@ -626,7 +625,7 @@ async function streamAgent(agentId, prompt, history, delay){
         if(last && last.role===role) last.parts[0].text += '\n\n'+x.content;
         else contents.push({role, parts:[{text:x.content}]});
       }
-      res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(gmodel)+':streamGenerateContent?alt=sse',{
+      return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(gmodel)+':streamGenerateContent?alt=sse',{
         method:'POST', signal:ctrl.signal,
         headers:{
           'x-goog-api-key':state.key,
@@ -634,8 +633,8 @@ async function streamAgent(agentId, prompt, history, delay){
         },
         body: JSON.stringify({systemInstruction:{parts:[{text:sysPrompt(a)}]}, contents, generationConfig:{temperature:0.7}})
       });
-    } else {
-      res = await fetch('https://openrouter.ai/api/v1/chat/completions',{
+    }
+    return fetch('https://openrouter.ai/api/v1/chat/completions',{
         method:'POST', signal:ctrl.signal,
         headers:{
           'Authorization':'Bearer '+state.key,
@@ -644,7 +643,14 @@ async function streamAgent(agentId, prompt, history, delay){
           'X-Title':'Team Room'
         },
         body: JSON.stringify({model, messages:msgs, stream:true, temperature:0.7})
-      });
+    });
+  };
+  try{
+    let res = await request();
+    if(!res.ok && (res.status===429 || res.status===503)){
+      await res.text().catch(()=> '');
+      await new Promise(r=>setTimeout(r, 1800));
+      res = await request();
     }
     if(!res.ok){
       const body = await res.text().catch(()=> '');
@@ -684,6 +690,7 @@ function httpMsg(status, body){
   if(status===401) return 'المفتاح مرفوض (401). اتأكد من المفتاح في الإعدادات.';
   if(status===402) return 'الرصيد مش كافي (402). اشحن من OpenRouter أو استخدم موديل أرخص.';
   if(status===429) return 'زحمة على الموديل ده (429). جرّب تاني بعد شوية.';
+  if(status===503) return 'مزوّد الموديل مشغول (503). جرّب تاني بعد شوية.';
   if(status===404) return 'الموديل مش موجود (404): ' + (detail||'راجع اسم الموديل في الإعدادات.');
   return 'خطأ ' + status + (detail ? ': ' + detail : '');
 }
