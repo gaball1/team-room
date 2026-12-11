@@ -314,7 +314,7 @@ input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
         المفتاح بيتخزن في المتصفح ده بس (localStorage) ومش بيتبعت لأي مكان غير مزوّد المفتاح نفسه.
         مفتاح OpenRouter من <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>،
         ومفتاح Gemini من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.
-        لو المفتاح بيبدأ بـ AIza، الغرفة بتبعت لـ Gemini وبتستخدم gemini-3.8-flash (موديل فري) لأي وكيل.
+        أي مفتاح من Google (من aistudio.google.com/apikey) الغرفة بتبعت بيه لـ Gemini وبتستخدم موديلات Gemini الفري — gemini-3.8-flash افتراضيًا لأي وكيل. ومفتاح OpenRouter بيفضل على مسار OpenRouter زي ما هو.
       </div>
       <div class="statusmsg" id="keyStatus"></div>
       <div style="display:flex;gap:8px;margin-top:10px">
@@ -512,7 +512,7 @@ function updateKeyUI(){
 function saveKey(){
   const v = $('#keyInput').value.trim();
   if(!v || v.includes('•')) { $('#keyStatus').className='statusmsg bad'; $('#keyStatus').textContent='اكتب المفتاح الأول.'; return; }
-  if(v.length < 20 || /\s/.test(v)) { $('#keyStatus').className='statusmsg bad'; $('#keyStatus').textContent='المفتاح لازم يبدأ بـ sk-or- (OpenRouter) أو AIza (Gemini).'; return; }
+  if(v.length < 20 || /\s/.test(v)) { $('#keyStatus').className='statusmsg bad'; $('#keyStatus').textContent='المفتاح مش شكله صح — لازم مفتاح OpenRouter (بيبدأ بـ sk-or-) أو مفتاح من Google AI Studio. اتأكد إنك نسخته كامل ومن غير مسافات.'; return; }
   state.key = v; localStorage.setItem(LS.key, v); $('#keyInput').value='••••••••••••';
   updateKeyUI(); testKey();
 }
