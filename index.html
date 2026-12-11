@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0a0f16">
+<title>الغرفة · فريق الوكلاء</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f16; --panel:#101a24; --panel2:#152130; --panel3:#1a2836;
+  --line:#1e2d3d; --line2:#27394b; --txt:#e9f1fa; --muted:#8296ab; --dim:#5d7186;
+  --accent:#18b8ff; --accent2:#4da3ff; --ok:#28c840; --warn:#ffb020; --err:#ff5f57;
+  --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+[data-theme="light"]{
+  --bg:#eef3fa; --panel:#ffffff; --panel2:#f6f8fb; --panel3:#e8edf3;
+  --line:#dfe5ee; --line2:#cdd7e4; --txt:#121a24; --muted:#5a6879; --dim:#8593a4;
+  --accent:#1c6fd1; --accent2:#18b8ff; --shadow:0 10px 30px rgba(20,40,70,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--txt);
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-size:15px;line-height:1.6;display:flex;flex-direction:column;
+  height:100dvh;overflow:hidden;
+  background-image:radial-gradient(900px 420px at 85% -10%,rgba(24,184,255,.10),transparent 60%),
+                   radial-gradient(700px 380px at 0% 0%,rgba(77,163,255,.07),transparent 60%);
+}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);position:relative;z-index:20;flex:0 0 auto;
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.logo{
+  width:34px;height:34px;border-radius:11px;flex:0 0 auto;
+  background:linear-gradient(145deg,var(--accent),#0b6fa8);
+  display:grid;place-items:center;font-weight:900;font-size:15px;color:#04121b;
+  box-shadow:0 6px 16px rgba(24,184,255,.28);
+}
+.brand h1{margin:0;font-size:15px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:600;line-height:1.2}
+.grow{flex:1 1 auto}
+.iconbtn{
+  width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+  background:var(--panel2);border:1px solid var(--line);color:var(--muted);
+}
+.iconbtn:active{transform:scale(.94)}
+.iconbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;
+  padding:5px 9px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);
+  white-space:nowrap;
+}
+.chip .dot{width:7px;height:7px;border-radius:99px;background:var(--dim)}
+.chip.live{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.chip.live .dot{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 18%,transparent)}
+.chip.dead{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
+.chip.dead .dot{background:var(--warn)}
+
+/* ---------- agent rail ---------- */
+.rail{
+  display:flex;gap:8px;padding:10px 14px;overflow-x:auto;overflow-y:hidden;
+  border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--panel) 55%,transparent);
+  flex:0 0 auto;scrollbar-width:none;
+}
+.rail::-webkit-scrollbar{display:none}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 11px 6px 7px;border-radius:99px;
+  background:var(--panel2);border:1px solid var(--line);font-size:12.5px;font-weight:700;
+  color:var(--txt);flex:0 0 auto;transition:.15s;
+}
+.pill:active{transform:scale(.95)}
+.pill .av{width:20px;height:20px;border-radius:99px;display:grid;place-items:center;font-size:10.5px;font-weight:900;color:#07131c}
+.pill.all{background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 22%,var(--panel2)),var(--panel2));border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.pill.off{opacity:.45}
+
+/* ---------- thread ---------- */
+.thread{
+  flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:16px 14px 8px;
+  display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;
+}
+.daytag{align-self:center;font-size:11px;font-weight:700;color:var(--dim);background:var(--panel2);border:1px solid var(--line);padding:3px 10px;border-radius:99px}
+.msg{display:flex;gap:9px;max-width:100%;animation:rise .22s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.user{flex-direction:row-reverse}
+.avatar{
+  width:30px;height:30px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;
+  font-size:12px;font-weight:900;color:#07131c;margin-top:2px;
+}
+.msg.user .avatar{background:var(--panel3);color:var(--muted);border:1px solid var(--line2)}
+.body{min-width:0;max-width:86%}
+.head{display:flex;align-items:center;gap:7px;margin-bottom:3px;flex-wrap:wrap}
+.who{font-size:12.5px;font-weight:800}
+.tag{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--dim);border:1px solid var(--line);padding:1px 6px;border-radius:99px;direction:ltr}
+.bubble{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:10px 13px;white-space:pre-wrap;word-break:break-word;font-size:14.5px;
+  box-shadow:var(--shadow);position:relative;
+}
+.msg.agent .bubble{border-start-start-radius:6px;border-inline-start:3px solid var(--c,var(--accent))}
+.msg.user .bubble{
+  background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 20%,var(--panel)),var(--panel));
+  border-color:color-mix(in srgb,var(--accent) 35%,var(--line));border-start-end-radius:6px;
+}
+.bubble .md{white-space:pre-wrap}
+.bubble code{font-family:'JetBrains Mono',monospace;font-size:12.5px;background:var(--panel3);padding:1px 5px;border-radius:6px;direction:ltr;display:inline-block}
+.bubble pre{background:var(--panel3);border:1px solid var(--line);border-radius:12px;padding:10px;overflow-x:auto;direction:ltr;text-align:left;margin:8px 0}
+.bubble pre code{background:none;padding:0}
+.bubble a{color:var(--accent2)}
+.msg.agent.streaming .bubble::after{
+  content:'';display:inline-block;width:7px;height:14px;margin-inline-start:3px;
+  background:var(--c,var(--accent));border-radius:2px;vertical-align:-2px;animation:blink 1s steps(2) infinite;
+}
+@keyframes blink{50%{opacity:0}}
+.typing{display:inline-flex;gap:4px;align-items:center;height:18px}
+.typing i{width:6px;height:6px;border-radius:99px;background:var(--c,var(--accent));opacity:.35;animation:bounce 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-4px);opacity:1}}
+.sysline{
+  align-self:center;font-size:11.5px;color:var(--muted);background:var(--panel2);
+  border:1px dashed var(--line2);padding:6px 12px;border-radius:12px;max-width:92%;text-align:center;
+}
+.sysline.err{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,var(--line))}
+.meta{display:flex;gap:8px;align-items:center;margin-top:4px;opacity:0;transition:.15s}
+.msg:hover .meta,.msg:focus-within .meta{opacity:1}
+.meta button{font-size:10.5px;color:var(--dim);font-weight:700;padding:2px 6px;border-radius:7px}
+.meta button:active{background:var(--panel3)}
+
+/* ---------- empty state ---------- */
+.empty{margin:auto;text-align:center;padding:22px 8px;max-width:420px}
+.empty h2{margin:0 0 6px;font-size:19px;font-weight:900;letter-spacing:.2px}
+.empty p{margin:0 0 16px;color:var(--muted);font-size:13.5px}
+.samples{display:flex;flex-direction:column;gap:8px;text-align:start}
+.sample{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 13px;
+  font-size:13px;color:var(--txt);text-align:start;
+}
+.sample span{display:block;font-size:11px;color:var(--dim);margin-top:2px;font-family:'JetBrains Mono',monospace;direction:ltr;text-align:start}
+.sample:active{border-color:var(--accent)}
+
+/* ---------- keyless banner ---------- */
+.banner{
+  display:none;align-items:center;gap:10px;margin:0 14px 8px;padding:10px 12px;border-radius:14px;
+  background:color-mix(in srgb,var(--warn) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 38%,var(--line));
+  font-size:12.5px;line-height:1.45;flex:0 0 auto;
+}
+.banner.show{display:flex}
+.banner b{color:var(--warn)}
+.banner .grow{color:var(--muted)}
+.banner button{
+  flex:0 0 auto;background:var(--warn);color:#231603;font-weight:800;font-size:12px;
+  padding:7px 12px;border-radius:10px;
+}
+
+/* ---------- composer ---------- */
+.composer{
+  flex:0 0 auto;padding:8px 12px calc(10px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+}
+.mentionpop{
+  display:none;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;
+}
+.mentionpop.show{display:flex}
+.mentionpop::-webkit-scrollbar{display:none}
+.mpop{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+  background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:5px 10px 5px 6px;
+}
+.mpop .av{width:18px;height:18px;border-radius:99px;display:grid;place-items:center;font-size:9.5px;font-weight:900;color:#07131c}
+.inputrow{
+  display:flex;align-items:flex-end;gap:8px;background:var(--panel2);border:1px solid var(--line2);
+  border-radius:20px;padding:6px 6px 6px 8px;transition:border-color .15s;
+}
+.inputrow:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,var(--line2))}
+#box{
+  flex:1 1 auto;background:none;border:0;outline:none;resize:none;padding:8px 6px;
+  max-height:132px;min-height:24px;line-height:1.55;font-size:16px;
+}
+#box::placeholder{color:var(--dim)}
+.send{
+  width:40px;height:40px;border-radius:14px;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(150deg,var(--accent),#0b7fc0);color:#04121b;
+  box-shadow:0 6px 18px rgba(24,184,255,.3);transition:.15s;
+}
+.send:disabled{opacity:.4;box-shadow:none}
+.send:active:not(:disabled){transform:scale(.93)}
+.send svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.send.stop{background:var(--err);color:#fff}
+.hint{font-size:10.5px;color:var(--dim);margin-top:6px;display:flex;justify-content:space-between;gap:8px;padding:0 4px}
+.hint b{color:var(--muted);font-weight:700}
+
+/* ---------- sheet ---------- */
+.scrim{position:fixed;inset:0;background:rgba(3,8,14,.62);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:.2s;z-index:40}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;inset-inline:0;bottom:0;z-index:50;background:var(--panel);
+  border-top:1px solid var(--line2);border-radius:24px 24px 0 0;
+  transform:translateY(102%);transition:transform .26s cubic-bezier(.2,.8,.2,1);
+  max-height:88dvh;display:flex;flex-direction:column;box-shadow:0 -20px 50px rgba(0,0,0,.45);
+}
+.sheet.show{transform:none}
+.sheet header{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.sheet header h3{margin:0;font-size:15px;font-weight:800}
+.sheet .content{overflow-y:auto;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px}
+.field .row{display:flex;gap:8px}
+.field input[type=password],.field input[type=text]{
+  flex:1;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:11px 12px;outline:none;
+  font-family:'JetBrains Mono',monospace;font-size:13px;direction:ltr;text-align:left;
+}
+.field input:focus{border-color:var(--accent)}
+.field .note{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.5}
+.field .note a{color:var(--accent2)}
+.btn{
+  background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:11px 14px;
+  font-size:13px;font-weight:800;
+}
+.btn.primary{background:linear-gradient(150deg,var(--accent),#0b7fc0);color:#04121b;border-color:transparent}
+.btn.ghost{color:var(--muted)}
+.btn.danger{color:var(--err);border-color:color-mix(in srgb,var(--err) 35%,var(--line))}
+.modelrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.modelrow:last-child{border-bottom:0}
+.modelrow .av{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:11px;font-weight:900;color:#07131c;flex:0 0 auto}
+.modelrow .nm{font-size:13px;font-weight:800;min-width:64px}
+.modelrow input{
+  flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:11.5px;direction:ltr;text-align:left;outline:none;
+}
+.modelrow input:focus{border-color:var(--accent)}
+.statusmsg{font-size:12px;font-weight:700;margin-top:8px}
+.statusmsg.ok{color:var(--ok)}.statusmsg.bad{color:var(--err)}
+@media(min-width:720px){
+  body{font-size:15px}
+  .thread{padding-inline:max(14px,calc((100vw - 780px)/2))}
+  .composer{padding-inline:max(12px,calc((100vw - 780px)/2))}
+  .banner{margin-inline:max(14px,calc((100vw - 780px)/2))}
+  .body{max-width:74%}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">غ</div>
+    <div>
+      <h1>الغرفة</h1>
+      <small>فريق وكلاء في مكان واحد</small>
+    </div>
+  </div>
+  <div class="grow"></div>
+  <button class="chip dead" id="keyChip" onclick="openSheet()"><span class="dot"></span><span id="keyChipTxt">المفتاح مش متظبط</span></button>
+  <button class="iconbtn" id="themeBtn" onclick="toggleTheme()" title="الوضع الليلي/النهاري" aria-label="تبديل الوضع">
+    <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+  </button>
+  <button class="iconbtn" onclick="openSheet()" title="الإعدادات" aria-label="الإعدادات">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+  </button>
+</div>
+
+<div class="rail" id="rail"></div>
+
+<div class="banner" id="keyBanner">
+  <div>
+    <b>مفتاح OpenRouter مش متظبط.</b>
+    <div class="grow">الشكل والمناداة شغالين، لكن مفيش وكيل بيرد لحد ما تحط المفتاح.</div>
+  </div>
+  <button onclick="openSheet()">حط المفتاح</button>
+</div>
+
+<div class="thread" id="thread"></div>
+
+<div class="composer">
+  <div class="mentionpop" id="mpop"></div>
+  <div class="inputrow">
+    <textarea id="box" rows="1" placeholder="اكتب رسالتك… واذكر @claude أو all@"></textarea>
+    <button class="send" id="sendBtn" onclick="onSend()" aria-label="إرسال">
+      <svg viewBox="0 0 24 24"><path d="M4 12 20 4l-4 8 4 8-16-8Z"/></svg>
+    </button>
+  </div>
+  <div class="hint"><span>اضغط على اسم الوكيل فوق لإضافته</span><span><b>all@</b> = الكل</span></div>
+</div>
+
+<div class="scrim" id="scrim" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <header>
+    <h3>الإعدادات</h3>
+    <div class="grow"></div>
+    <button class="iconbtn" onclick="closeSheet()" aria-label="قفل">
+      <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </header>
+  <div class="content">
+    <div class="field">
+      <label>مفتاح OpenRouter</label>
+      <div class="row">
+        <input type="password" id="keyInput" placeholder="sk-or-v1-…" autocomplete="off" spellcheck="false">
+        <button class="btn" id="saveKeyBtn" onclick="saveKey()">احفظ</button>
+      </div>
+      <div class="note">
+        المفتاح بيتخزن في المتصفح ده بس (localStorage) ومش بيتبعت لأي مكان غير OpenRouter.
+        تجيبه من <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>.
+      </div>
+      <div class="statusmsg" id="keyStatus"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn ghost" onclick="testKey()">اختبر الاتصال</button>
+        <button class="btn danger" onclick="clearKey()">امسح المفتاح</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>موديل كل وكيل</label>
+      <div id="models"></div>
+      <div class="note">أي موديل موجود على OpenRouter ينفع — اكتب الـid زي ما هو. الأسماء دي مجرد افتراضي، وغيّرها زي ما تحب.</div>
+    </div>
+
+    <div class="field">
+      <label>الغرفة</label>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost" onclick="exportRoom()">نزّل المحادثة</button>
+        <button class="btn danger" onclick="clearRoom()">امسح المحادثة</button>
+      </div>
+      <div class="note">المحادثة محفوظة على المتصفح ده بس.</div>
+    </div>
+  </div>
+</div>
+<script>
+const AGENTS = [
+  {id:'claude',   name:'Claude',   letter:'C', color:'#e2795b', model:'anthropic/claude-sonnet-5.5',  bio:'تحليل وكتابة'},
+  {id:'gpt',      name:'GPT',      letter:'G', color:'#19c37d', model:'openai/gpt-5.6-sol',           bio:'أفكار وحلول'},
+  {id:'gemini',   name:'Gemini',   letter:'M', color:'#4d9dff', model:'google/gemini-4-carbon',       bio:'بحث ومقارنة'},
+  {id:'codex',    name:'Codex',    letter:'X', color:'#22d3ee', model:'openai/gpt-5.3-codex',         bio:'كود وتنفيذ'},
+  {id:'opencode', name:'opencode', letter:'O', color:'#f472b6', model:'qwen/qwen3-coder-next',        bio:'تعديل مشاريع'},
+  {id:'aider',    name:'Aider',    letter:'A', color:'#a3e635', model:'qwen/qwen3-coder',             bio:'باتشات صغيرة'},
+  {id:'hermes',   name:'Hermes',   letter:'H', color:'#c084fc', model:'nousresearch/hermes-4-405b',   bio:'شغل مفتوح'},
+  {id:'manus',    name:'Manus',    letter:'N', color:'#f97316', model:'moonshotai/kimi-k3.1-pro',     bio:'تنفيذ مهام'}
+];
+const LS = {msgs:'tr.messages.v2', key:'tr.key.v1', models:'tr.models.v1', theme:'tr.theme.v1'};
+const $ = s => document.querySelector(s);
+let state = {messages:[], key:'', models:{}, streaming:false, aborts:[]};
+
+/* ---------- storage ---------- */
+function load(){
+  try{ state.messages = JSON.parse(localStorage.getItem(LS.msgs)||'[]'); }catch(e){ state.messages=[]; }
+  state.key = localStorage.getItem(LS.key) || '';
+  try{ state.models = JSON.parse(localStorage.getItem(LS.models)||'{}'); }catch(e){ state.models={}; }
+  const th = localStorage.getItem(LS.theme); if(th) document.documentElement.dataset.theme = th;
+}
+function save(){ localStorage.setItem(LS.msgs, JSON.stringify(state.messages.slice(-300))); }
+function saveModels(){ localStorage.setItem(LS.models, JSON.stringify(state.models)); }
+function modelOf(a){ return (state.models[a.id] || a.model || '').trim(); }
+function agentById(id){ return AGENTS.find(a=>a.id===id); }
+
+/* ---------- helpers ---------- */
+function esc(s){ return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmt(text){
+  let h = esc(text);
+  h = h.replace(/```(\w*)\n?([\s\S]*?)```/g, (m,l,c)=>'<pre><code>'+c.replace(/\n$/,'')+'</code></pre>');
+  h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  h = h.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  h = h.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  return h;
+}
+function nowTime(ts){ return new Date(ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}); }
+function uid(){ return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+/* ---------- mentions ---------- */
+function parseTargets(text){
+  const t = (text||'').toLowerCase();
+  if(/(^|\s)@?all@?(\s|$|[.,!؟?])/.test(t)) return AGENTS.map(a=>a.id);
+  const out = [];
+  AGENTS.forEach(a=>{
+    const re = new RegExp('@'+a.id+'\\b','i');
+    if(re.test(t)) out.push(a.id);
+  });
+  return out;
+}
+function stripMentions(text){
+  let t = text;
+  AGENTS.forEach(a=>{ t = t.replace(new RegExp('@'+a.id+'\\b','gi'),''); });
+  t = t.replace(/(^|\s)@?all@?(\s|$)/gi,' ').replace(/\s{2,}/g,' ').trim();
+  return t;
+}
+
+/* ---------- render ---------- */
+function renderRail(){
+  const rail = $('#rail');
+  rail.innerHTML = AGENTS.map(a=>`
+    <button class="pill" onclick="mention('${a.id}')">
+      <span class="av" style="background:${a.color}">${a.letter}</span>${a.name}
+    </button>`).join('') + `
+    <button class="pill all" onclick="mention('all')">
+      <span class="av" style="background:linear-gradient(145deg,#18b8ff,#0b7fc0)">@</span>all@
+    </button>`;
+}
+function renderThread(){
+  const th = $('#thread');
+  if(!state.messages.length){ th.innerHTML = emptyHTML(); return; }
+  let html = '';
+  state.messages.forEach(m=>{
+    if(m.role==='user'){
+      html += `<div class="msg user">
+        <div class="avatar">أنا</div>
+        <div class="body">
+          <div class="head"><span class="who">أنا</span><span class="tag">${nowTime(m.ts)}</span></div>
+          <div class="bubble"><div class="md">${fmt(m.text)}</div></div>
+        </div></div>`;
+    } else if(m.role==='agent'){
+      const a = agentById(m.agentId) || {name:m.agentId,letter:'?',color:'#8296ab'};
+      const streaming = m.status==='streaming';
+      const inner = streaming && !m.text
+        ? `<span class="typing"><i></i><i></i><i></i></span>`
+        : `<div class="md">${fmt(m.text||'')}</div>`;
+      html += `<div class="msg agent ${streaming?'streaming':''}" data-mid="${m.id}" style="--c:${a.color}">
+        <div class="avatar" style="background:${a.color}">${a.letter}</div>
+        <div class="body">
+          <div class="head"><span class="who" style="color:${a.color}">${esc(a.name)}</span>
+            <span class="tag">${esc(m.model||'')}</span><span class="tag">${nowTime(m.ts)}</span></div>
+          <div class="bubble">${inner}</div>
+          ${streaming?'':`<div class="meta"><button onclick="copyMsg('${m.id}')">نسخ</button></div>`}
+        </div></div>`;
+    } else {
+      html += `<div class="sysline ${m.err?'err':''}">${esc(m.text)}</div>`;
+    }
+  });
+  th.innerHTML = html;
+  th.scrollTop = th.scrollHeight;
+}
+function emptyHTML(){
+  return `<div class="empty">
+    <h2>اكتب مرة واحدة، وكل واحد يرد</h2>
+    <p>اذكر الوكلاء بـ@ في نفس الرسالة — أو <b>all@</b> عشان الكل يرد. المحادثة كلها في ثريد واحد.</p>
+    <div class="samples">
+      <button class="sample" onclick="useSample(this)">راجع فكرة المشروع ده وقول لي أكبر ٣ مخاطر<span>@claude @gpt</span></button>
+      <button class="sample" onclick="useSample(this)">اكتب لي سكريبت Node يقرأ CSV ويطلع تقرير<span>@codex @opencode</span></button>
+      <button class="sample" onclick="useSample(this)">قارن بين ٣ طرق لاستضافة تطبيق مجانًا<span>all@</span></button>
+    </div>
+  </div>`;
+}
+function useSample(el){
+  const t = el.textContent.replace(/\s+/g,' ').trim();
+  $('#box').value = t; $('#box').focus(); autoGrow();
+}
+function mention(id){
+  const box = $('#box');
+  const token = id==='all' ? 'all@ ' : '@'+id+' ';
+  box.value = (box.value.trim() ? box.value.trim()+' ' : '') + token;
+  box.focus(); autoGrow(); box.setSelectionRange(box.value.length, box.value.length);
+}
+function copyMsg(id){
+  const m = state.messages.find(x=>x.id===id); if(!m) return;
+  navigator.clipboard.writeText(m.text||'').then(()=>toast('اتنسخ'));
+}
+function toast(t){
+  const d = document.createElement('div');
+  d.className='sysline'; d.style.position='fixed'; d.style.bottom='96px'; d.style.left='50%';
+  d.style.transform='translateX(-50%)'; d.style.zIndex=99; d.textContent=t;
+  document.body.appendChild(d); setTimeout(()=>d.remove(),1400);
+}
+function autoGrow(){
+  const b = $('#box'); b.style.height='auto'; b.style.height = Math.min(b.scrollHeight,132)+'px';
+}
+
+/* ---------- theme / sheet ---------- */
+function toggleTheme(){
+  const cur = document.documentElement.dataset.theme==='light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = cur;
+  localStorage.setItem(LS.theme, cur);
+}
+function openSheet(){ $('#sheet').classList.add('show'); $('#scrim').classList.add('show'); renderModels(); $('#keyInput').value = state.key ? '••••••••••••' : ''; }
+function closeSheet(){ $('#sheet').classList.remove('show'); $('#scrim').classList.remove('show'); }
+function renderModels(){
+  $('#models').innerHTML = AGENTS.map(a=>`
+    <div class="modelrow">
+      <span class="av" style="background:${a.color}">${a.letter}</span>
+      <span class="nm">${a.name}</span>
+      <input id="m-${a.id}" value="${esc(modelOf(a))}" spellcheck="false" onchange="setModel('${a.id}',this.value)">
+    </div>`).join('');
+}
+function setModel(id, v){ state.models[id]=v.trim(); saveModels(); }
+
+/* ---------- key ---------- */
+function updateKeyUI(){
+  const on = !!state.key;
+  const chip = $('#keyChip'), txt = $('#keyChipTxt');
+  chip.className = 'chip ' + (on?'live':'dead');
+  txt.textContent = on ? 'متصل بـ OpenRouter' : 'المفتاح مش متظبط';
+  $('#keyBanner').classList.toggle('show', !on);
+}
+function saveKey(){
+  const v = $('#keyInput').value.trim();
+  if(!v || v.includes('•')) { $('#keyStatus').className='statusmsg bad'; $('#keyStatus').textContent='اكتب المفتاح الأول.'; return; }
+  if(!/^sk-or-/.test(v)) { $('#keyStatus').className='statusmsg bad'; $('#keyStatus').textContent='المفتاح عادةً بيبدأ بـ sk-or- — اتأكد إنه من OpenRouter.'; return; }
+  state.key = v; localStorage.setItem(LS.key, v); $('#keyInput').value='••••••••••••';
+  updateKeyUI(); testKey();
+}
+function clearKey(){
+  state.key=''; localStorage.removeItem(LS.key); updateKeyUI();
+  $('#keyInput').value=''; $('#keyStatus').className='statusmsg'; $('#keyStatus').textContent='اتمسح.';
+}
+async function testKey(){
+  const el = $('#keyStatus');
+  if(!state.key){ el.className='statusmsg bad'; el.textContent='مفيش مفتاح محفوظ.'; return; }
+  el.className='statusmsg'; el.textContent='بختبر…';
+  try{
+    const r = await fetch('https://openrouter.ai/api/v1/key',{headers:{'Authorization':'Bearer '+state.key}});
+    const j = await r.json().catch(()=>({}));
+    if(r.ok){
+      const d = j.data || {};
+      const lim = d.limit_remaining ?? d.limit;
+      el.className='statusmsg ok';
+      el.textContent = 'المفتاح شغال' + (lim!=null ? ' · المتبقي: '+lim : '') + (d.is_free_tier?' · حساب مجاني':'');
+    } else {
+      el.className='statusmsg bad';
+      el.textContent = 'المفتاح مرفوض (' + r.status + ') — ' + (j.error?.message || 'اتأكد إنه صح');
+    }
+  }catch(e){ el.className='statusmsg bad'; el.textContent='مش قادر أوصل OpenRouter: '+e.message; }
+}
+
+/* ---------- send + stream ---------- */
+function onSend(){
+  if(state.streaming){ stopAll(); return; }
+  const box = $('#box');
+  const raw = box.value.trim();
+  if(!raw) return;
+  const targets = parseTargets(raw);
+  const msg = {id:uid(), role:'user', text:raw, ts:Date.now()};
+  state.messages.push(msg);
+  box.value=''; autoGrow(); renderThread(); save(); hideMentionPop();
+
+  if(!targets.length){
+    state.messages.push({id:uid(), role:'sys', text:'مفيش وكيل متذكر — اكتب @اسم الوكيل (زي @claude) أو all@ لكل الفريق.', ts:Date.now()});
+    renderThread(); save(); return;
+  }
+  if(!state.key){
+    state.messages.push({id:uid(), role:'sys', err:true, ts:Date.now(),
+      text:'مفتاح OpenRouter مش متظبط، فمفيش وكيل بيرد. حط المفتاح من الإعدادات (فوق يمين) والمحادثة دي هتشتغل زي ما هي.'});
+    renderThread(); save(); return;
+  }
+  const prompt = stripMentions(raw) || raw;
+  const history = state.messages.filter(m=>m.role!=='sys' && m.id!==msg.id).slice(-16);
+  state.streaming = true; state.aborts = []; setSendIcon(true);
+  const jobs = targets.map((id,i)=>streamAgent(id, prompt, history, i*140));
+  Promise.all(jobs).then(()=>{ state.streaming=false; setSendIcon(false); save(); });
+}
+function setSendIcon(stop){
+  const b = $('#sendBtn');
+  b.classList.toggle('stop', stop);
+  b.innerHTML = stop
+    ? '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>'
+    : '<svg viewBox="0 0 24 24"><path d="M4 12 20 4l-4 8 4 8-16-8Z"/></svg>';
+}
+function stopAll(){ (state.aborts||[]).forEach(c=>{try{c.abort()}catch(e){}}); }
+
+function sysPrompt(a){
+  return `أنت "${a.name}"، عضو في غرفة فريق مع وكلاء تانيين (${AGENTS.map(x=>x.name).join('، ')}). `
+   + `المستخدم بيكتب مرة واحدة وينادي اللي عايزه بـ@. رد بالعربي المصري بشكل مباشر ومختصر، `
+   + `من غير مقدمات ولا تكرار لسؤال المستخدم. لو سؤالك محتاج كود اكتبه في code block. `
+   + `متكلمش باسم الوكلاء التانيين ومتقلدهمش.`;
+}
+async function streamAgent(agentId, prompt, history, delay){
+  const a = agentById(agentId); const model = modelOf(a);
+  const m = {id:uid(), role:'agent', agentId, model, text:'', ts:Date.now(), status:'streaming'};
+  state.messages.push(m); renderThread();
+  await new Promise(r=>setTimeout(r, delay||0));
+
+  const msgs = [{role:'system', content:sysPrompt(a)}];
+  history.forEach(h=>{
+    if(h.role==='user') msgs.push({role:'user', content:h.text});
+    else if(h.role==='agent') msgs.push({role:'assistant', content:'['+h.agentId+'] '+(h.text||'')});
+  });
+  msgs.push({role:'user', content:prompt});
+
+  const ctrl = new AbortController(); state.aborts.push(ctrl);
+  let lastPaint = 0;
+  const paint = force=>{
+    const t = Date.now();
+    if(!force && t-lastPaint < 120) return;
+    lastPaint = t;
+    const el = document.querySelector('[data-mid="'+m.id+'"]');
+    const b = el && el.querySelector('.md');
+    if(!b){ renderThread(); return; }
+    b.innerHTML = fmt(m.text||'');
+    const th = $('#thread');
+    if(th.scrollHeight - th.scrollTop - th.clientHeight < 160) th.scrollTop = th.scrollHeight;
+  };
+  try{
+    const res = await fetch('https://openrouter.ai/api/v1/chat/completions',{
+      method:'POST', signal:ctrl.signal,
+      headers:{
+        'Authorization':'Bearer '+state.key,
+        'Content-Type':'application/json',
+        'HTTP-Referer':location.origin || 'https://gaball1.github.io',
+        'X-Title':'Team Room'
+      },
+      body: JSON.stringify({model, messages:msgs, stream:true, temperature:0.7})
+    });
+    if(!res.ok){
+      const body = await res.text().catch(()=> '');
+      throw new Error(httpMsg(res.status, body));
+    }
+    const reader = res.body.getReader(); const dec = new TextDecoder();
+    let buf = '';
+    while(true){
+      const {done, value} = await reader.read();
+      if(done) break;
+      buf += dec.decode(value, {stream:true});
+      const parts = buf.split('\n\n'); buf = parts.pop();
+      for(const part of parts){
+        for(const line of part.split('\n')){
+          if(!line.startsWith('data:')) continue;
+          const data = line.slice(5).trim();
+          if(data === '[DONE]') continue;
+          try{
+            const j = JSON.parse(data);
+            if(j.error) throw new Error(j.error.message || 'خطأ من الموديل');
+            const d = j.choices?.[0]?.delta?.content;
+            if(d){ m.text += d; paint(); }
+          }catch(e){ if(e.message && !/JSON/.test(e.message)) throw e; }
+        }
+      }
+    }
+    m.status='done';
+  }catch(e){
+    if(e.name==='AbortError'){ m.status='done'; if(!m.text) m.text='(اتوقف)'; }
+    else { m.status='error'; m.text = (m.text? m.text+'\n\n':'') + '⚠️ ' + e.message; }
+  }
+  renderThread(); save();
+}
+function httpMsg(status, body){
+  let detail = '';
+  try{ const j = JSON.parse(body); detail = j.error?.message || ''; }catch(e){ detail = (body||'').slice(0,160); }
+  if(status===401) return 'المفتاح مرفوض (401). اتأكد من المفتاح في الإعدادات.';
+  if(status===402) return 'الرصيد مش كافي (402). اشحن من OpenRouter أو استخدم موديل أرخص.';
+  if(status===429) return 'زحمة على الموديل ده (429). جرّب تاني بعد شوية.';
+  if(status===404) return 'الموديل مش موجود (404): ' + (detail||'راجع اسم الموديل في الإعدادات.');
+  return 'خطأ ' + status + (detail ? ': ' + detail : '');
+}
+
+/* ---------- mention popup ---------- */
+function hideMentionPop(){ $('#mpop').classList.remove('show'); $('#mpop').innerHTML=''; }
+function updateMentionPop(){
+  const box = $('#box'), v = box.value, pos = box.selectionStart;
+  const upto = v.slice(0,pos), mm = upto.match(/(^|\s)@([a-z0-9-]*)$/i);
+  if(!mm){ hideMentionPop(); return; }
+  const q = mm[2].toLowerCase();
+  const list = AGENTS.filter(a=>a.id.startsWith(q));
+  const pop = $('#mpop');
+  if(!list.length){ hideMentionPop(); return; }
+  pop.innerHTML = list.map(a=>`<button class="mpop" onclick="insertMention('${a.id}')"><span class="av" style="background:${a.color}">${a.letter}</span>${a.name}</button>`).join('');
+  pop.classList.add('show');
+}
+function insertMention(id){
+  const box = $('#box'), v = box.value, pos = box.selectionStart;
+  const before = v.slice(0,pos).replace(/@([a-z0-9-]*)$/i, '@'+id+' ');
+  box.value = before + v.slice(pos);
+  box.focus(); box.setSelectionRange(before.length, before.length); hideMentionPop(); autoGrow();
+}
+
+/* ---------- room ---------- */
+function clearRoom(){
+  if(!confirm('تمسح المحادثة كلها من المتصفح؟')) return;
+  state.messages=[]; save(); renderThread(); closeSheet();
+}
+function exportRoom(){
+  const lines = state.messages.map(m=>{
+    if(m.role==='user') return 'أنا: '+m.text;
+    if(m.role==='agent') return (agentById(m.agentId)?.name||m.agentId)+' ['+(m.model||'')+']: '+m.text;
+    return '— '+m.text;
+  }).join('\n\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines],{type:'text/plain;charset=utf-8'}));
+  a.download = 'team-room-'+new Date().toISOString().slice(0,10)+'.txt'; a.click();
+}
+
+/* ---------- init ---------- */
+load(); renderRail(); renderThread(); updateKeyUI();
+const box = $('#box');
+box.addEventListener('input', ()=>{ autoGrow(); updateMentionPop(); });
+box.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && !e.shiftKey && window.innerWidth>=720){ e.preventDefault(); onSend(); }
+  if(e.key==='Escape') hideMentionPop();
+});
+$('#keyInput').addEventListener('keydown', e=>{ if(e.key==='Enter') saveKey(); });
+</script>
+</body>
+</html>
