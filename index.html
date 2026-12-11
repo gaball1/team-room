@@ -81,9 +81,10 @@ input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
   color:var(--txt);flex:0 0 auto;transition:.15s;
 }
 .pill:active{transform:scale(.95)}
-.pill .av{width:20px;height:20px;border-radius:99px;display:grid;place-items:center;font-size:10.5px;font-weight:900;color:#07131c}
+.pill .av{width:22px;height:22px;border-radius:99px;display:grid;place-items:center;font-size:11px;font-weight:900;color:#07131c;overflow:hidden;line-height:1}
 .pill.all{background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 22%,var(--panel2)),var(--panel2));border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
-.pill.team{background:color-mix(in srgb,var(--tc) 13%,var(--panel2));border-color:color-mix(in srgb,var(--tc) 45%,var(--line))}
+.pill.team{background:color-mix(in srgb,var(--tc) 13%,var(--panel2));border-color:color-mix(in srgb,var(--tc) 45%,var(--line));padding-inline:10px}
+.tdot{width:9px;height:9px;border-radius:99px;flex:0 0 auto}
 .pill.teamsbtn{color:var(--muted);border-style:dashed;padding-inline:11px}
 .rail.teams{border-bottom:0;padding-bottom:2px;padding-top:8px}
 .grouplabel{flex:0 0 auto;align-self:center;font-size:10px;font-weight:800;color:var(--dim);padding:0 3px;opacity:.85}
@@ -112,7 +113,7 @@ input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
 .msg.user{flex-direction:row-reverse}
 .avatar{
   width:30px;height:30px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;
-  font-size:12px;font-weight:900;color:#07131c;margin-top:2px;
+  font-size:13px;font-weight:900;color:#07131c;margin-top:2px;overflow:hidden;line-height:1;
 }
 .msg.user .avatar{background:var(--panel3);color:var(--muted);border:1px solid var(--line2)}
 .body{min-width:0;max-width:86%}
@@ -452,7 +453,7 @@ const TEAMS = [
 
 const TEAM_BY_ID = {};
 TEAMS.forEach(t=>{ TEAM_BY_ID[t.id]=t; });
-const AGENTS = GENERAL.concat(TEAMS.flatMap(t=>t.members.map(m=>Object.assign({}, m, {team:t.id, teamName:t.name, bio:m.role}))));const LS = {msgs:'tr.messages.v2', key:'tr.key.v1', models:'tr.models.v1', theme:'tr.theme.v1'};
+const AGENTS = GENERAL.concat(TEAMS.flatMap(t=>t.members.map(m=>Object.assign({}, m, {team:t.id, teamName:t.name, bio:m.role, letter:(m.name||'?').trim()[0]}))));const LS = {msgs:'tr.messages.v2', key:'tr.key.v1', models:'tr.models.v1', theme:'tr.theme.v1'};
 const GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 const GEMINI_FREE_MODELS = ['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3-flash-preview','gemini-2.5-flash-lite'];
 function isGeminiKey(k){ return !/^sk-or-/.test((k||'').trim()); }
@@ -522,7 +523,7 @@ function renderRail(){
       <span class="av" style="background:linear-gradient(145deg,#18b8ff,#0b7fc0)">@</span><span dir="ltr">all@</span>
     </button>`
     + TEAMS.map(t=>`<button class="pill team" style="--tc:${t.color}" onclick="mention('${t.id}')" title="${esc(t.purpose)}">
-        <span class="av" style="background:${t.color}">${t.name[0]}</span>${t.name}
+        <span class="tdot" style="background:${t.color}"></span>${t.name}
       </button>`).join('')
     + `<button class="pill teamsbtn" onclick="openTeams()">الفِرق</button>`;
 
@@ -627,7 +628,7 @@ function openTeams(){
             <div class="rl">${m.role}</div>
             <div class="ab">${esc(m.about)}</div>
           </div>
-          <button class="call" onclick="mention('${m.id}');closeTeams()">@${m.name}</button>
+          <button class="call" onclick="mention('${m.id}');closeTeams()">نادي</button>
         </div>`).join('')}
     </div>`).join('');
   $('#teamsBody').innerHTML = `<p class="tintro">كل فريق مجموعة وكلاء بشخصية ودور. نادي الفريق كله بـ<span dir="ltr">@marketing</span> أو واحد بعينه باسمه. الردود بتمشي في طابور واحد عشان المفتاح يفضل شغال.</p>` + body;
