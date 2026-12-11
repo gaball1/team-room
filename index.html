@@ -257,7 +257,7 @@ input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
     <div class="logo">غ</div>
     <div>
       <h1>الغرفة</h1>
-      <small>فريق وكلاء في مكان واحد</small>
+      <small>فريق وكلاء</small>
     </div>
   </div>
   <div class="grow"></div>
@@ -285,12 +285,12 @@ input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
 <div class="composer">
   <div class="mentionpop" id="mpop"></div>
   <div class="inputrow">
-    <textarea id="box" rows="1" placeholder="اكتب رسالتك… واذكر @claude أو all@"></textarea>
+    <textarea id="box" rows="1" placeholder="اكتب رسالتك…"></textarea>
     <button class="send" id="sendBtn" onclick="onSend()" aria-label="إرسال">
       <svg viewBox="0 0 24 24"><path d="M4 12 20 4l-4 8 4 8-16-8Z"/></svg>
     </button>
   </div>
-  <div class="hint"><span>اضغط على اسم الوكيل فوق لإضافته</span><span><b>all@</b> = الكل</span></div>
+  <div class="hint"><span>اضغط على اسم الوكيل فوق لإضافته</span><span><b dir="ltr">all@</b> = الكل</span></div>
 </div>
 
 <div class="scrim" id="scrim" onclick="closeSheet()"></div>
@@ -397,13 +397,12 @@ function stripMentions(text){
 /* ---------- render ---------- */
 function renderRail(){
   const rail = $('#rail');
-  rail.innerHTML = AGENTS.map(a=>`
+  rail.innerHTML = `<button class="pill all" onclick="mention('all')">
+      <span class="av" style="background:linear-gradient(145deg,#18b8ff,#0b7fc0)">@</span><span dir="ltr">all@</span>
+    </button>` + AGENTS.map(a=>`
     <button class="pill" onclick="mention('${a.id}')">
       <span class="av" style="background:${a.color}">${a.letter}</span>${a.name}
-    </button>`).join('') + `
-    <button class="pill all" onclick="mention('all')">
-      <span class="av" style="background:linear-gradient(145deg,#18b8ff,#0b7fc0)">@</span>all@
-    </button>`;
+    </button>`).join('');
 }
 function renderThread(){
   const th = $('#thread');
