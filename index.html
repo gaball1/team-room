@@ -275,7 +275,7 @@ input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
 
 <div class="banner" id="keyBanner">
   <div>
-    <b>مفتاح OpenRouter مش متظبط.</b>
+    <b>مفتاح الوكيل مش متظبط.</b>
     <div class="grow">الشكل والمناداة شغالين، لكن مفيش وكيل بيرد لحد ما تحط المفتاح.</div>
   </div>
   <button onclick="openSheet()">حط المفتاح</button>
@@ -305,14 +305,16 @@ input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
   </header>
   <div class="content">
     <div class="field">
-      <label>مفتاح OpenRouter</label>
+      <label>مفتاح OpenRouter أو Gemini</label>
       <div class="row">
         <input type="password" id="keyInput" placeholder="sk-or-v1-…" autocomplete="off" spellcheck="false">
         <button class="btn" id="saveKeyBtn" onclick="saveKey()">احفظ</button>
       </div>
       <div class="note">
-        المفتاح بيتخزن في المتصفح ده بس (localStorage) ومش بيتبعت لأي مكان غير OpenRouter.
-        تجيبه من <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>.
+        المفتاح بيتخزن في المتصفح ده بس (localStorage) ومش بيتبعت لأي مكان غير مزوّد المفتاح نفسه.
+        مفتاح OpenRouter من <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>،
+        ومفتاح Gemini من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.
+        لو المفتاح بيبدأ بـ AIza، الغرفة بتبعت لـ Gemini وبتستخدم موديلات زي gemini-3.5-flash-lite.
       </div>
       <div class="statusmsg" id="keyStatus"></div>
       <div style="display:flex;gap:8px;margin-top:10px">
@@ -324,7 +326,7 @@ input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
     <div class="field">
       <label>موديل كل وكيل</label>
       <div id="models"></div>
-      <div class="note">أي موديل موجود على OpenRouter ينفع — اكتب الـid زي ما هو. الأسماء دي مجرد افتراضي، وغيّرها زي ما تحب.</div>
+      <div class="note">أي موديل موجود على OpenRouter ينفع — اكتب الـid زي ما هو. الأسماء دي مجرد افتراضي، وغيّرها زي ما تحب. ولو المفتاح Gemini، اكتب id بيبدأ بـ gemini- (زي gemini-3.5-flash-lite أو gemini-3.8-flash).</div>
     </div>
 
     <div class="field">
@@ -349,6 +351,8 @@ const AGENTS = [
   {id:'manus',    name:'Manus',    letter:'N', color:'#f97316', model:'moonshotai/kimi-k3.1-pro',     bio:'تنفيذ مهام'}
 ];
 const LS = {msgs:'tr.messages.v2', key:'tr.key.v1', models:'tr.models.v1', theme:'tr.theme.v1'};
+const GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+function isGeminiKey(k){ return /^AIza/.test((k||'').trim()); }
 const $ = s => document.querySelector(s);
 let state = {messages:[], key:'', models:{}, streaming:false, aborts:[]};
 
@@ -362,6 +366,7 @@ function load(){
 function save(){ localStorage.setItem(LS.msgs, JSON.stringify(state.messages.slice(-300))); }
 function saveModels(){ localStorage.setItem(LS.models, JSON.stringify(state.models)); }
 function modelOf(a){ return (state.models[a.id] || a.model || '').trim(); }
+function geminiModelOf(id){ const m = (id||'').trim().replace(/^google\//,''); return /^gemini-/.test(m) ? m : GEMINI_DEFAULT_MODEL; }
 function agentById(id){ return AGENTS.find(a=>a.id===id); }
 
 /* ---------- helpers ---------- */
@@ -497,13 +502,13 @@ function updateKeyUI(){
   const on = !!state.key;
   const chip = $('#keyChip'), txt = $('#keyChipTxt');
   chip.className = 'chip ' + (on?'live':'dead');
-  txt.textContent = on ? 'متصل بـ OpenRouter' : 'المفتاح مش متظبط';
+  txt.textContent = on ? (isGeminiKey(state.key) ? 'متصل بـ Gemini' : 'متصل بـ OpenRouter') : 'المفتاح مش متظبط';
   $('#keyBanner').classList.toggle('show', !on);
 }
 function saveKey(){
   const v = $('#keyInput').value.trim();
   if(!v || v.includes('•')) { $('#keyStatus').className='statusmsg bad'; $('#keyStatus').textContent='اكتب المفتاح الأول.'; return; }
-  if(!/^sk-or-/.test(v)) { $('#keyStatus').className='statusmsg bad'; $('#keyStatus').textContent='المفتاح عادةً بيبدأ بـ sk-or- — اتأكد إنه من OpenRouter.'; return; }
+  if(!/^(sk-or-|AIza)/.test(v)) { $('#keyStatus').className='statusmsg bad'; $('#keyStatus').textContent='المفتاح لازم يبدأ بـ sk-or- (OpenRouter) أو AIza (Gemini).'; return; }
   state.key = v; localStorage.setItem(LS.key, v); $('#keyInput').value='••••••••••••';
   updateKeyUI(); testKey();
 }
@@ -516,6 +521,13 @@ async function testKey(){
   if(!state.key){ el.className='statusmsg bad'; el.textContent='مفيش مفتاح محفوظ.'; return; }
   el.className='statusmsg'; el.textContent='بختبر…';
   try{
+    if(isGeminiKey(state.key)){
+      const gr = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',{headers:{'x-goog-api-key':state.key}});
+      const gj = await gr.json().catch(()=>({}));
+      if(gr.ok){ el.className='statusmsg ok'; el.textContent='مفتاح Gemini شغال'; }
+      else { el.className='statusmsg bad'; el.textContent='المفتاح مرفوض ('+gr.status+') — '+(gj.error?.message||'اتأكد إنه صح'); }
+      return;
+    }
     const r = await fetch('https://openrouter.ai/api/v1/key',{headers:{'Authorization':'Bearer '+state.key}});
     const j = await r.json().catch(()=>({}));
     if(r.ok){
@@ -547,7 +559,7 @@ function onSend(){
   }
   if(!state.key){
     state.messages.push({id:uid(), role:'sys', err:true, ts:Date.now(),
-      text:'مفتاح OpenRouter مش متظبط، فمفيش وكيل بيرد. حط المفتاح من الإعدادات (فوق يمين) والمحادثة دي هتشتغل زي ما هي.'});
+      text:'مفتاح الوكيل (OpenRouter أو Gemini) مش متظبط، فمفيش وكيل بيرد. حط المفتاح من الإعدادات (فوق يمين) والمحادثة دي هتشتغل زي ما هي.'});
     renderThread(); save(); return;
   }
   const prompt = stripMentions(raw) || raw;
@@ -598,16 +610,38 @@ async function streamAgent(agentId, prompt, history, delay){
     if(th.scrollHeight - th.scrollTop - th.clientHeight < 160) th.scrollTop = th.scrollHeight;
   };
   try{
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions',{
-      method:'POST', signal:ctrl.signal,
-      headers:{
-        'Authorization':'Bearer '+state.key,
-        'Content-Type':'application/json',
-        'HTTP-Referer':location.origin || 'https://gaball1.github.io',
-        'X-Title':'Team Room'
-      },
-      body: JSON.stringify({model, messages:msgs, stream:true, temperature:0.7})
-    });
+    let res;
+    if(isGeminiKey(state.key)){
+      const gmodel = geminiModelOf(model);
+      m.model = gmodel;
+      const contents = [];
+      for(const x of msgs){
+        if(x.role==='system') continue;
+        const role = x.role==='assistant' ? 'model' : 'user';
+        const last = contents[contents.length-1];
+        if(last && last.role===role) last.parts[0].text += '\n\n'+x.content;
+        else contents.push({role, parts:[{text:x.content}]});
+      }
+      res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(gmodel)+':streamGenerateContent?alt=sse',{
+        method:'POST', signal:ctrl.signal,
+        headers:{
+          'x-goog-api-key':state.key,
+          'Content-Type':'application/json'
+        },
+        body: JSON.stringify({systemInstruction:{parts:[{text:sysPrompt(a)}]}, contents, generationConfig:{temperature:0.7}})
+      });
+    } else {
+      res = await fetch('https://openrouter.ai/api/v1/chat/completions',{
+        method:'POST', signal:ctrl.signal,
+        headers:{
+          'Authorization':'Bearer '+state.key,
+          'Content-Type':'application/json',
+          'HTTP-Referer':location.origin || 'https://gaball1.github.io',
+          'X-Title':'Team Room'
+        },
+        body: JSON.stringify({model, messages:msgs, stream:true, temperature:0.7})
+      });
+    }
     if(!res.ok){
       const body = await res.text().catch(()=> '');
       throw new Error(httpMsg(res.status, body));
@@ -627,7 +661,7 @@ async function streamAgent(agentId, prompt, history, delay){
           try{
             const j = JSON.parse(data);
             if(j.error) throw new Error(j.error.message || 'خطأ من الموديل');
-            const d = j.choices?.[0]?.delta?.content;
+            const d = j.choices?.[0]?.delta?.content || ((j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''));
             if(d){ m.text += d; paint(); }
           }catch(e){ if(e.message && !/JSON/.test(e.message)) throw e; }
         }
