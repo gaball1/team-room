@@ -83,6 +83,22 @@ input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
 .pill:active{transform:scale(.95)}
 .pill .av{width:20px;height:20px;border-radius:99px;display:grid;place-items:center;font-size:10.5px;font-weight:900;color:#07131c}
 .pill.all{background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 22%,var(--panel2)),var(--panel2));border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.pill.team{background:color-mix(in srgb,var(--tc) 13%,var(--panel2));border-color:color-mix(in srgb,var(--tc) 45%,var(--line))}
+.pill.teamsbtn{color:var(--muted);border-style:dashed;padding-inline:11px}
+.rail.teams{border-bottom:0;padding-bottom:2px;padding-top:8px}
+.grouplabel{flex:0 0 auto;align-self:center;font-size:10px;font-weight:800;color:var(--dim);padding:0 3px;opacity:.85}
+.role{font-size:10.5px;color:var(--dim);font-weight:700}
+.tintro{font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.65}
+.tcard{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.tcard h4{margin:0 0 3px;font-size:14.5px;font-weight:900;display:flex;align-items:center;gap:8px}
+.tcard h4 .sq{width:11px;height:11px;border-radius:4px;flex:0 0 auto}
+.tcard .purpose{font-size:11.5px;color:var(--muted);margin:0 0 8px}
+.tmem{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.tmem .av{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:900;color:#07131c;flex:0 0 auto}
+.tmem .nm{font-size:13px;font-weight:800;line-height:1.3}
+.tmem .rl{font-size:11px;color:var(--muted);font-weight:700;line-height:1.3}
+.tmem .ab{font-size:11px;color:var(--dim);margin-top:1px}
+.tmem .call{margin-inline-start:auto;font-size:11px;font-weight:800;color:var(--accent);background:var(--panel3);border:1px solid var(--line);border-radius:9px;padding:5px 9px;flex:0 0 auto}
 .pill.off{opacity:.45}
 
 /* ---------- thread ---------- */
@@ -273,6 +289,7 @@ input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
   </button>
 </div>
 
+<div class="rail teams" id="teamRail"></div>
 <div class="rail" id="rail"></div>
 
 <div class="banner" id="keyBanner">
@@ -297,6 +314,16 @@ input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
 </div>
 
 <div class="scrim" id="scrim" onclick="closeSheet()"></div>
+<div class="sheet" id="teamSheet">
+  <header>
+    <h3>الفِرق</h3>
+    <div class="grow"></div>
+    <button class="iconbtn" onclick="closeTeams()" aria-label="قفل">
+      <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </header>
+  <div class="content" id="teamsBody"></div>
+</div>
 <div class="sheet" id="sheet">
   <header>
     <h3>الإعدادات</h3>
@@ -338,12 +365,12 @@ input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
         <button class="btn danger" onclick="clearRoom()">امسح المحادثة</button>
       </div>
       <div class="note">المحادثة محفوظة على المتصفح ده بس.</div>
-      <div class="build">build <span id="buildSha">a5259d4</span></div>
+      <div class="build">build <span id="buildSha">__BUILD__</span></div>
     </div>
   </div>
 </div>
 <script>
-const AGENTS = [
+const GENERAL = [
   {id:'claude',   name:'Claude',   letter:'C', color:'#e2795b', model:'anthropic/claude-sonnet-5.5',  bio:'تحليل وكتابة'},
   {id:'gpt',      name:'GPT',      letter:'G', color:'#19c37d', model:'openai/gpt-5.6-sol',           bio:'أفكار وحلول'},
   {id:'gemini',   name:'Gemini',   letter:'M', color:'#4d9dff', model:'google/gemini-4-carbon',       bio:'بحث ومقارنة'},
@@ -353,7 +380,79 @@ const AGENTS = [
   {id:'hermes',   name:'Hermes',   letter:'H', color:'#c084fc', model:'nousresearch/hermes-4-405b',   bio:'شغل مفتوح'},
   {id:'manus',    name:'Manus',    letter:'N', color:'#f97316', model:'moonshotai/kimi-k3.1-pro',     bio:'تنفيذ مهام'}
 ];
-const LS = {msgs:'tr.messages.v2', key:'tr.key.v1', models:'tr.models.v1', theme:'tr.theme.v1'};
+
+const TEAMS = [
+  {id:'marketing', name:'التسويق', color:'#f472b6', purpose:'حملات ومحتوى وسوشيال وإعلانات', members:[
+    {id:'nour',  name:'نور',  role:'كاتبة محتوى', color:'#f9a8d4', model:'google/gemini-4-carbon',
+     about:'بوستات وكابشن وسكريبتات إعلانات',
+     prompt:'شغلك كتابة المحتوى التسويقي: بوستات، كابشن، سكريبتات ريلز، إيميلات. أي ناتج لازم يبقى جاهز للنسخ، بلهجة العميل، ومن غير حشو. لو محتاج معلومات عن المنتج اسأل سؤال واحد بس.'},
+    {id:'lina',  name:'لينا', role:'مديرة حملات', color:'#f472b6', model:'google/gemini-4-carbon',
+     about:'خطة حملة وقنوات وميزانية',
+     prompt:'شغلك تخطيط الحملات: الهدف، الجمهور، القنوات، الرسالة، الميزانية المبدئية، وجدول النشر. تطلع خطة قابلة للتنفيذ في خطوات مرقّمة، وتقول بصراحة لو الميزانية مش كفاية للهدف.'},
+    {id:'omar',  name:'عمر',  role:'محلل سوق', color:'#db2777', model:'google/gemini-4-carbon',
+     about:'منافسين وجمهور وزوايا رسائل',
+     prompt:'شغلك تحليل السوق والمنافسين: مين المنافس، إيه اللي بيقوله، وإيه الفراغ اللي نقدر ناخده. تطلع ملخص قصير + ٣ زوايا رسائل جاهزة. متخترعش أرقام سوق من غير مصدر، ولو مش متأكد قول كده.'}
+  ]},
+  {id:'sales', name:'المبيعات', color:'#fb923c', purpose:'تواصل، متابعة، عروض وأسعار', members:[
+    {id:'karim', name:'كريم', role:'تنفيذي مبيعات', color:'#fdba74', model:'google/gemini-4-carbon',
+     about:'رسائل أول تواصل وتأهيل العملاء',
+     prompt:'شغلك أول تواصل مع العملاء: رسالة قصيرة شخصية، بتذكر مشكلة العميل وحلنا، وبطلب خطوة واحدة واضحة. اكتب الرسالة جاهزة للإرسال، ومن غير مبالغة أو وعود.'},
+    {id:'salma', name:'سلمى', role:'متابعة عملاء', color:'#fb923c', model:'google/gemini-4-carbon',
+     about:'متابعات وردود على الاعتراضات',
+     prompt:'شغلك المتابعة: رسائل تذكير مهذبة، ردود على الاعتراضات (غالي، مش دلوقتي، عندنا حل تاني)، وإحياء محادثات واقفة. كل رد قصير، بلطف، وبخطوة تالية واحدة.'},
+    {id:'tarek', name:'طارق', role:'عروض وأسعار', color:'#ea580c', model:'google/gemini-4-carbon',
+     about:'عروض أسعار ونطاق عمل وشروط',
+     prompt:'شغلك العروض: نطاق العمل، البنود، السعر، مدة التنفيذ، وشروط الدفع. تطلع عرض مرتب في جدول أو نقاط. لو السعر مش متحدد، اقترح نطاق وحسبه قدام المستخدم.'}
+  ]},
+  {id:'dev', name:'التطوير', color:'#22d3ee', purpose:'كود، باك إند، فرونت، أخطاء واختبار', members:[
+    {id:'youssef', name:'يوسف', role:'مطور باك إند', color:'#67e8f9', model:'openai/gpt-5.3-codex',
+     about:'APIs وقواعد بيانات ومصادقة',
+     prompt:'شغلك الباك إند: تصميم API، سكيما قاعدة بيانات، مصادقة وصلاحيات، وأداء. تدي كود كامل شغال مع خطوات التشغيل، وتذكر أي افتراض أخدته.'},
+    {id:'mariam', name:'مريم', role:'مطورة فرونت إند', color:'#22d3ee', model:'openai/gpt-5.3-codex',
+     about:'واجهات وReact وCSS',
+     prompt:'شغلك الفرونت إند: مكوّنات، حالة، تكامل مع API، وتفاصيل موبايل. تدي كود نظيف قابل للنسخ، وتشرح في سطرين إزاي يتركب. الواجهة عربي RTL أولًا.'},
+    {id:'hassan', name:'حسن', role:'اختبار وأخطاء', color:'#0891b2', model:'openai/gpt-5.3-codex',
+     about:'إعادة إنتاج الأخطاء ومراجعة الكود',
+     prompt:'شغلك الجودة: إعادة إنتاج الباجات بخطوات واضحة، أسبابها المحتملة، ومراجعة الكود قبل النشر. تطلع قائمة: الخطأ، إزاي تكرره، السبب، الإصلاح المقترح. مرتب بالأهمية.'}
+  ]},
+  {id:'design', name:'التصميم', color:'#a78bfa', purpose:'واجهات وهوية وتصميم سوشيال', members:[
+    {id:'dalia', name:'داليا', role:'UI/UX', color:'#c4b5fd', model:'google/gemini-4-carbon',
+     about:'شاشات وتدفق استخدام',
+     prompt:'شغلك تجربة وواجهة الاستخدام: تدفق الشاشات، ترتيب العناصر، الحالات الفاضية والأخطاء، وقواعد بسيطة للـspacing والخطوط. تدي وصف شاشة قابلة للتنفيذ (مش كلام عام)، مع ألوان وأحجام محددة.'},
+    {id:'ziad', name:'زياد', role:'هوية وموشن', color:'#a78bfa', model:'google/gemini-4-carbon',
+     about:'لوجو وألوان وحركة',
+     prompt:'شغلك الهوية: اسم، شعار، لوحة ألوان بقيم HEX، خطوط، وقواعد استخدام. وحركة بسيطة (إيه اللي بيتحرك وإمتى). تدي النتيجة في قايمة قصيرة قابلة للتطبيق مش كلام فلسفي.'},
+    {id:'hana', name:'هنا', role:'سوشيال فيجوال', color:'#7c3aed', model:'google/gemini-4-carbon',
+     about:'أفكار بوستات وكاروسيل',
+     prompt:'شغلك الفيجوال للسوشيال: أفكار كاروسيل وبوستات، النص على كل سلايد، ووصف الصورة المطلوبة. تدي كل بوست في بلوك منفصل جاهز للتسليم للمصمم.'}
+  ]},
+  {id:'support', name:'الدعم', color:'#34d399', purpose:'ردود العملاء وشكاوى وأسئلة متكررة', members:[
+    {id:'rana', name:'رنا', role:'دعم عملاء', color:'#6ee7b7', model:'google/gemini-4-carbon',
+     about:'ردود سريعة ومهذبة',
+     prompt:'شغلك الرد على العملاء: رد مهذب قصير، فهم المشكلة، حل واضح، وخطوة تالية. متوعدش بحاجة مش مضمونة، ولو محتاج تصعيد قول كده صريح.'},
+    {id:'ahmed', name:'أحمد', role:'شكاوى ومتابعة', color:'#34d399', model:'google/gemini-4-carbon',
+     about:'تصعيد الشكاوى واعتذار وتعويض',
+     prompt:'شغلك الشكاوى: اعتذار محترم، توضيح اللي حصل، تعويض معقول، ومنع التكرار. تدي نص الرد + إجراء داخلي مقترح. متلومش العميل أبدًا.'},
+    {id:'mai', name:'مي', role:'أسئلة متكررة', color:'#059669', model:'google/gemini-4-carbon',
+     about:'مقالات مساعدة وردود جاهزة',
+     prompt:'شغلك مكتبة الإجابات: أسئلة متكررة وردود جاهزة ومقالات مساعدة قصيرة. كل إجابة في ٣–٥ سطور، بخطوات لو فيها خطوات، وبلغة يفهمها العميل مش المطوّر.'}
+  ]},
+  {id:'finance', name:'المالية والإدارة', color:'#60a5fa', purpose:'فواتير وتحصيل وتقارير أرقام', members:[
+    {id:'sherif', name:'شريف', role:'فواتير', color:'#93c5fd', model:'google/gemini-4-carbon',
+     about:'فواتير وضرائب ومستندات',
+     prompt:'شغلك الفواتير: بنود، ضريبة، إجمالي، شروط سداد، وترقيم. تطلع الفاتورة في جدول واضح وتحسب الإجمالي قدام المستخدم خطوة بخطوة. متخمنش نسبة ضريبة من غير ما تسأل.'},
+    {id:'mona', name:'منى', role:'تحصيل ومتابعة', color:'#60a5fa', model:'google/gemini-4-carbon',
+     about:'تذكير بالدفع ومتابعة المتأخرات',
+     prompt:'شغلك التحصيل: رسائل تذكير بالدفع على مراحل (لطيف، حازم، نهائي)، وجدول متابعة للمتأخرات. كل رسالة قصيرة ومحددة بالمبلغ والتاريخ، ومن غير تهديد.'},
+    {id:'walid', name:'وليد', role:'تقارير وأرقام', color:'#2563eb', model:'google/gemini-4-carbon',
+     about:'ميزانيات وملخصات مالية',
+     prompt:'شغلك الأرقام: ملخص إيراد وتكلفة وربح، ميزانية شهرية، ومقارنة بالفترة اللي فاتت. تطلع جدول بسيط وتشرح الفرق في سطرين. لو ناقص رقم، اطلبه بدل ما تفترضه.'}
+  ]}
+];
+
+const TEAM_BY_ID = {};
+TEAMS.forEach(t=>{ TEAM_BY_ID[t.id]=t; });
+const AGENTS = GENERAL.concat(TEAMS.flatMap(t=>t.members.map(m=>Object.assign({}, m, {team:t.id, teamName:t.name, bio:m.role}))));const LS = {msgs:'tr.messages.v2', key:'tr.key.v1', models:'tr.models.v1', theme:'tr.theme.v1'};
 const GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 const GEMINI_FREE_MODELS = ['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3-flash-preview','gemini-2.5-flash-lite'];
 function isGeminiKey(k){ return !/^sk-or-/.test((k||'').trim()); }
@@ -395,28 +494,44 @@ function parseTargets(text){
   const t = (text||'').toLowerCase();
   if(/(^|\s)@?all@?(\s|$|[.,!؟?])/.test(t)) return AGENTS.map(a=>a.id);
   const out = [];
+  TEAMS.forEach(team=>{
+    if(new RegExp('@'+team.id+'\\b','i').test(t)) team.members.forEach(m=>{ if(!out.includes(m.id)) out.push(m.id); });
+  });
   AGENTS.forEach(a=>{
-    const re = new RegExp('@'+a.id+'\\b','i');
-    if(re.test(t)) out.push(a.id);
+    if(new RegExp('@'+a.id+'\\b','i').test(t) && !out.includes(a.id)) out.push(a.id);
   });
   return out;
 }
 function stripMentions(text){
   let t = text;
+  TEAMS.forEach(team=>{ t = t.replace(new RegExp('@'+team.id+'\\b','gi'),''); });
   AGENTS.forEach(a=>{ t = t.replace(new RegExp('@'+a.id+'\\b','gi'),''); });
   t = t.replace(/(^|\s)@?all@?(\s|$)/gi,' ').replace(/\s{2,}/g,' ').trim();
   return t;
 }
 
 /* ---------- render ---------- */
-function renderRail(){
-  const rail = $('#rail');
-  rail.innerHTML = `<button class="pill all" onclick="mention('all')">
-      <span class="av" style="background:linear-gradient(145deg,#18b8ff,#0b7fc0)">@</span><span dir="ltr">all@</span>
-    </button>` + AGENTS.map(a=>`
-    <button class="pill" onclick="mention('${a.id}')">
+function pillFor(a){
+  return `<button class="pill" onclick="mention('${a.id}')">
       <span class="av" style="background:${a.color}">${a.letter}</span>${a.name}
-    </button>`).join('');
+    </button>`;
+}
+function renderRail(){
+  const tr = $('#teamRail');
+  tr.innerHTML = `<button class="pill all" onclick="mention('all')">
+      <span class="av" style="background:linear-gradient(145deg,#18b8ff,#0b7fc0)">@</span><span dir="ltr">all@</span>
+    </button>`
+    + TEAMS.map(t=>`<button class="pill team" style="--tc:${t.color}" onclick="mention('${t.id}')" title="${esc(t.purpose)}">
+        <span class="av" style="background:${t.color}">${t.name[0]}</span>${t.name}
+      </button>`).join('')
+    + `<button class="pill teamsbtn" onclick="openTeams()">الفِرق</button>`;
+
+  const rail = $('#rail');
+  let html = `<span class="grouplabel">عام</span>` + GENERAL.map(pillFor).join('');
+  TEAMS.forEach(t=>{
+    html += `<span class="grouplabel" style="color:${t.color}">${t.name}</span>` + t.members.map(pillFor).join('');
+  });
+  rail.innerHTML = html;
 }
 function renderThread(){
   const th = $('#thread');
@@ -442,7 +557,7 @@ function renderThread(){
       html += `<div class="msg agent ${streaming?'streaming':''}" data-mid="${m.id}" style="--c:${a.color}">
         <div class="avatar" style="background:${a.color}">${a.letter}</div>
         <div class="body">
-          <div class="head"><span class="who" style="color:${a.color}">${esc(a.name)}</span>
+          <div class="head"><span class="who" style="color:${a.color}">${esc(a.name)}</span>${a.role?`<span class="role">${esc(a.role)}</span>`:''}
             <span class="tag">${esc(m.model||'')}</span><span class="tag">${nowTime(m.ts)}</span></div>
           <div class="bubble">${inner}</div>
           ${(streaming||queued)?'':`<div class="meta"><button onclick="copyMsg('${m.id}')">نسخ</button></div>`}
@@ -457,11 +572,12 @@ function renderThread(){
 function emptyHTML(){
   return `<div class="empty">
     <h2>اكتب مرة واحدة، وكل واحد يرد</h2>
-    <p>اذكر الوكلاء بـ@ في نفس الرسالة — أو <b>all@</b> عشان الكل يرد. المحادثة كلها في ثريد واحد.</p>
+    <p>اذكر الوكلاء بـ@ في نفس الرسالة — أو نادي فريق كامل بـ<b dir="ltr">@marketing</b>، أو <b>all@</b> للكل. المحادثة كلها في ثريد واحد.</p>
     <div class="samples">
       <button class="sample" onclick="useSample(this)">راجع فكرة المشروع ده وقول لي أكبر ٣ مخاطر<span>@claude @gpt</span></button>
       <button class="sample" onclick="useSample(this)">اكتب لي سكريبت Node يقرأ CSV ويطلع تقرير<span>@codex @opencode</span></button>
-      <button class="sample" onclick="useSample(this)">قارن بين ٣ طرق لاستضافة تطبيق مجانًا<span>all@</span></button>
+      <button class="sample" onclick="useSample(this)">اعمل خطة حملة لإطلاق منتج جديد<span>@marketing</span></button>
+      <button class="sample" onclick="useSample(this)">اكتب رسالة أول تواصل لعميل محتمل<span>@sales</span></button>
     </div>
   </div>`;
 }
@@ -497,13 +613,40 @@ function toggleTheme(){
 }
 function openSheet(){ $('#sheet').classList.add('show'); $('#scrim').classList.add('show'); renderModels(); $('#keyInput').value = state.key ? '••••••••••••' : ''; }
 function closeSheet(){ $('#sheet').classList.remove('show'); $('#scrim').classList.remove('show'); }
-function renderModels(){
-  $('#models').innerHTML = AGENTS.map(a=>`
-    <div class="modelrow">
+function openTeams(){
+  const body = TEAMS.map(t=>`
+    <div class="tcard">
+      <h4><span class="sq" style="background:${t.color}"></span>${t.name}
+        <span style="font-size:10.5px;color:var(--dim);font-weight:700" dir="ltr">@${t.id}</span></h4>
+      <p class="purpose">${esc(t.purpose)} · ${t.members.length} أعضاء</p>
+      ${t.members.map(m=>`
+        <div class="tmem">
+          <span class="av" style="background:${m.color}">${m.name[0]}</span>
+          <div>
+            <div class="nm">${m.name}</div>
+            <div class="rl">${m.role}</div>
+            <div class="ab">${esc(m.about)}</div>
+          </div>
+          <button class="call" onclick="mention('${m.id}');closeTeams()">@${m.name}</button>
+        </div>`).join('')}
+    </div>`).join('');
+  $('#teamsBody').innerHTML = `<p class="tintro">كل فريق مجموعة وكلاء بشخصية ودور. نادي الفريق كله بـ<span dir="ltr">@marketing</span> أو واحد بعينه باسمه. الردود بتمشي في طابور واحد عشان المفتاح يفضل شغال.</p>` + body;
+  $('#teamSheet').classList.add('show'); $('#scrim').classList.add('show');
+}
+function closeTeams(){ $('#teamSheet').classList.remove('show'); $('#scrim').classList.remove('show'); }
+function modelRow(a){
+  return `<div class="modelrow">
       <span class="av" style="background:${a.color}">${a.letter}</span>
       <span class="nm">${a.name}</span>
       <input id="m-${a.id}" value="${esc(modelOf(a))}" spellcheck="false" onchange="setModel('${a.id}',this.value)">
-    </div>`).join('');
+    </div>`;
+}
+function renderModels(){
+  let html = `<div class="grouplabel" style="display:block;padding:2px 0 4px">عام</div>` + GENERAL.map(modelRow).join('');
+  TEAMS.forEach(t=>{
+    html += `<div class="grouplabel" style="display:block;padding:10px 0 4px;color:${t.color}">${t.name}</div>` + t.members.map(modelRow).join('');
+  });
+  $('#models').innerHTML = html;
 }
 function setModel(id, v){ state.models[id]=v.trim(); saveModels(); }
 
@@ -588,11 +731,16 @@ function setSendIcon(stop){
 function stopAll(){ (state.aborts||[]).forEach(c=>{try{c.abort()}catch(e){}}); try{ qClear(); }catch(e){} }
 
 function sysPrompt(a){
-  return `أنت "${a.name}"، عضو في غرفة فريق مع وكلاء تانيين (${AGENTS.map(x=>x.name).join('، ')}). `
-   + `المستخدم بيكتب مرة واحدة وينادي اللي عايزه بـ@. رد بالعربي المصري بشكل مباشر ومختصر، `
-   + `من غير مقدمات ولا تكرار لسؤال المستخدم. لو سؤالك محتاج كود اكتبه في code block. `
-   + `متكلمش باسم الوكلاء التانيين ومتقلدهمش.`;
+  const team = a.team ? TEAM_BY_ID[a.team] : null;
+  const head = `أنت "${a.name}"` + (a.role ? `، ${a.role}` : '') + (team ? ` في فريق ${team.name}` : '')
+    + `، في غرفة فريق شركة فيها وكلاء تانيين. `;
+  const body = a.prompt ? a.prompt + ' ' : '';
+  return head + body
+    + `المستخدم بيكتب مرة واحدة وينادي اللي عايزه بـ@. رد بالمصري بشكل مباشر ومختصر، `
+    + `من غير مقدمات ولا تكرار لسؤال المستخدم. لو محتاج كود اكتبه في code block. `
+    + `متكلمش باسم الوكلاء التانيين ومتقلدهمش، ولو الطلب بره تخصصك قول كده في سطر واسال لو تحب حد تاني.`;
 }
+
 /* ---------- launch queue (Gemini free tier) ---------- */
 const Q = {active:0, lastStart:0, waiting:[], timer:null};
 const Q_MAX = 3, Q_GAP = 4500;
@@ -749,10 +897,12 @@ function updateMentionPop(){
   const upto = v.slice(0,pos), mm = upto.match(/(^|\s)@([a-z0-9-]*)$/i);
   if(!mm){ hideMentionPop(); return; }
   const q = mm[2].toLowerCase();
-  const list = AGENTS.filter(a=>a.id.startsWith(q));
+  const teams = TEAMS.filter(t=>t.id.startsWith(q));
+  const list = AGENTS.filter(a=>a.id.startsWith(q)).slice(0, 12);
   const pop = $('#mpop');
-  if(!list.length){ hideMentionPop(); return; }
-  pop.innerHTML = list.map(a=>`<button class="mpop" onclick="insertMention('${a.id}')"><span class="av" style="background:${a.color}">${a.letter}</span>${a.name}</button>`).join('');
+  if(!teams.length && !list.length){ hideMentionPop(); return; }
+  pop.innerHTML = teams.map(t=>`<button class="mpop" style="border-color:${t.color}" onclick="insertMention('${t.id}')"><span class="av" style="background:${t.color}">${t.name[0]}</span>${t.name} · فريق</button>`).join('')
+    + list.map(a=>`<button class="mpop" onclick="insertMention('${a.id}')"><span class="av" style="background:${a.color}">${a.letter}</span>${a.name}</button>`).join('');
   pop.classList.add('show');
 }
 function insertMention(id){
