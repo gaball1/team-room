@@ -353,7 +353,7 @@ const AGENTS = [
 const LS = {msgs:'tr.messages.v2', key:'tr.key.v1', models:'tr.models.v1', theme:'tr.theme.v1'};
 const GEMINI_FALLBACK_MODEL = 'gemini-3.8-flash';
 const GEMINI_FREE_MODELS = ['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3-flash-preview','gemini-2.5-flash-lite'];
-function isGeminiKey(k){ return /^AIza/.test((k||'').trim()); }
+function isGeminiKey(k){ return !/^sk-or-/.test((k||'').trim()); }
 const $ = s => document.querySelector(s);
 let state = {messages:[], key:'', models:{}, streaming:false, aborts:[]};
 
@@ -512,7 +512,7 @@ function updateKeyUI(){
 function saveKey(){
   const v = $('#keyInput').value.trim();
   if(!v || v.includes('•')) { $('#keyStatus').className='statusmsg bad'; $('#keyStatus').textContent='اكتب المفتاح الأول.'; return; }
-  if(!/^(sk-or-|AIza)/.test(v)) { $('#keyStatus').className='statusmsg bad'; $('#keyStatus').textContent='المفتاح لازم يبدأ بـ sk-or- (OpenRouter) أو AIza (Gemini).'; return; }
+  if(v.length < 20 || /\s/.test(v)) { $('#keyStatus').className='statusmsg bad'; $('#keyStatus').textContent='المفتاح لازم يبدأ بـ sk-or- (OpenRouter) أو AIza (Gemini).'; return; }
   state.key = v; localStorage.setItem(LS.key, v); $('#keyInput').value='••••••••••••';
   updateKeyUI(); testKey();
 }
